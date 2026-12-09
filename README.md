@@ -207,7 +207,7 @@ Built in Tableau Public from the CSVs in `data/tableau/`:
 - **Categories:** revenue vs. average review score (`kpi_category`)
 - **Geography:** late-delivery rate by state (`kpi_state`)
 
-_[Screenshot and Tableau Public link coming soon]_
+<img width="1512" height="860" alt="Screenshot 2026-12-08 at 10 38 57 PM" src="https://github.com/user-attachments/assets/7def9d72-392a-421e-ba97-1f6bdf90a817" />
 
 ## Limitations & next steps
 
