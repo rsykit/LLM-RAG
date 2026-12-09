@@ -69,7 +69,10 @@ def answer(question: str, cfg: RAGConfig = RAGConfig(), forced_route: str | None
         if sql_cache is not None and question in sql_cache:
             sql_res = sql_cache[question]
         else:
-            sql_res = ask_sql(question)
+            hint = ("This question also asks about customer opinions; another system "
+                    "searches the review text. Answer ONLY the numeric/ranking part."
+                    if kind == "both" else "")
+            sql_res = ask_sql(question, hint=hint)
             if sql_cache is not None:
                 sql_cache[question] = sql_res
         result.sql, result.table, result.sql_error = sql_res.sql, sql_res.table, sql_res.error

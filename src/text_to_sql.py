@@ -29,11 +29,18 @@ NOTES = """Notes:
   category (English, from the most expensive item), customer_state,
   delivery_days, days_late (negative = early), is_late (1/0), review_score.
 - Revenue/KPIs should only count order_status = 'delivered' unless asked otherwise.
-- Dates are TEXT 'YYYY-MM-DD HH:MM:SS'; use strftime()/date()/julianday().
+- Timestamps (e.g. purchased_at, order_purchase_timestamp) are TEXT
+  'YYYY-MM-DD HH:MM:SS'; use strftime()/date()/julianday() on them.
+- The month columns (order_facts.month, kpi_monthly.month) are TEXT 'YYYY-MM',
+  NOT dates: strftime() returns NULL on them. Filter a year with
+  month LIKE '2017-%' or substr(month, 1, 4) = '2017'.
 - Categories are lowercase English with underscores, e.g. 'health_beauty', 'bed_bath_table'.
 - States are 2-letter codes, e.g. 'SP' (Sao Paulo), 'RJ' (Rio de Janeiro).
 - Data covers Sep 2016 to Oct 2018. Currency is Brazilian real (BRL).
-- review_docs: reviews WITH a text comment (message is Portuguese)."""
+- review_docs: only reviews WITH a text comment (message is Portuguese). For
+  review score statistics use order_reviews (all reviews) or order_facts.
+- Never return review text or GROUP_CONCAT comments: review text is
+  searched separately. Return numbers, names and rankings only."""
 
 PROMPT = """You write SQLite queries for an e-commerce analytics database.
 
@@ -43,7 +50,7 @@ Schema:
 {notes}
 
 Question: {question}
-{error}
+{hint}{error}
 Write ONE SQLite SELECT query that answers the question. Return a small,
 readable result (aggregate, ORDER BY, LIMIT 20 or less) with clear column
 aliases. Return only the SQL, no explanation."""
@@ -112,17 +119,34 @@ def run(sql: str) -> pd.DataFrame:
         con.close()
 
 
-def ask_sql(question: str, retries: int = 1) -> SQLResult:
+def is_empty(df: pd.DataFrame) -> bool:
+    """No rows, or every value NULL (e.g. SUM over zero matching rows)."""
+    return len(df) == 0 or bool(df.isna().all().all())
+
+
+def ask_sql(question: str, retries: int = 1, hint: str = "") -> SQLResult:
+    """hint: extra instruction, e.g. which part of a mixed question to answer."""
     llm = config.get_llm()
     error_note = ""
-    sql = ""
-    for _ in range(retries + 1):
-        prompt = PROMPT.format(schema=schema(), notes=NOTES, question=question, error=error_note)
+    result = SQLResult(sql="")
+    for attempt in range(retries + 1):
+        prompt = PROMPT.format(schema=schema(), notes=NOTES, question=question,
+                               hint=f"{hint}\n" if hint else "", error=error_note)
         sql = clean_sql(llm.invoke(prompt).content)
         try:
-            return SQLResult(sql=sql, table=run(sql))
+            table = run(sql)
         except Exception as e:     # bad SQL, forbidden statement or timeout
+            result = SQLResult(sql=sql, error=str(e))
             error_note = (f"\nYour previous query failed.\nQuery: {sql}\n"
                           f"Error: {e}\nFix the query.\n")
-            last_error = str(e)
-    return SQLResult(sql=sql, error=last_error)
+            continue
+        result = SQLResult(sql=sql, table=table)
+        if not is_empty(table):
+            return result
+        # Empty is often a wrong filter (e.g. a date format mistake), but it
+        # can also be the true answer (no data for 2020): retry once, and if
+        # it's still empty, return it so the answer step says there's no data
+        error_note = (f"\nYour previous query returned no data (no rows or only NULLs).\n"
+                      f"Query: {sql}\nCheck the filters and column formats in the notes. "
+                      "If the data truly has nothing for this question, return the same query.\n")
+    return result

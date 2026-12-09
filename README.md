@@ -195,7 +195,21 @@ Each configuration adds one improvement to the previous one: baseline → MMR wi
 
 ### Results
 
-_Run `python -m eval.run_eval` and paste the table from [`eval/results.md`](eval/results.md) here._
+Model `gpt-4o-mini`, embeddings `text-embedding-3-small`, 30 questions. **Router accuracy: 100%.**
+
+| Configuration | SQL accuracy | Precision@6 | Faithfulness | Answered | Correct refusals |
+|---|---|---|---|---|---|
+| 1. Baseline (similarity search, plain prompt) | 93% | 86% | 100% | 92% | 80% |
+| 2. + MMR (diverse results) | 93% | 74% | 100% | 92% | 80% |
+| 3. + Portuguese query + metadata filters | 93% | 81% | 100% | 88% | 100% |
+| 4. + Grounded prompt (cite / refuse) | 93% | 78% | 100% | 88% | 100% |
+
+What I learned:
+- **SQL accuracy rose from 73% to 93%** after two fixes found in an earlier run: telling the model that `month` is `'YYYY-MM'` text (it was calling `strftime()` on it and getting NULL), and limiting SQL on mixed questions to the numeric part instead of pulling review text through `GROUP_CONCAT`.
+- **Correct refusals rose from 80% to 100%.** Without the Portuguese query rewrite and filters, the model described "customer opinions" about a mobile app checkout that doesn't exist in the data.
+- **MMR lowered precision** (86% → 74%). Reviews are short and often repetitive, so plain similarity search already returns relevant results; MMR trades some relevance for variety. Filters recovered part of the drop.
+- **Stricter grounding costs some coverage:** the answer rate fell from 92% to 88%. Those cases were partial answers that gave the number but declined the opinion part.
+- With 30 questions, one question moves a metric by 4–7 points, and faithfulness is scored by an LLM judge, so treat these as directional.
 
 ## Tableau dashboard
 

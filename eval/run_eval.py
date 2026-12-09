@@ -21,11 +21,12 @@ from src.router import answer, route
 
 HERE = Path(__file__).resolve().parent
 
-# Each step adds one improvement on top of the previous one
+# Each step adds one improvement on top of the previous one.
+# All use k=6 so Precision@k is comparable across rows.
 CONFIGS = {
-    "1. Baseline (similarity, k=4, plain prompt)":
-        RAGConfig(k=4, search_type="similarity", use_filters=False, translate=False, grounded=False),
-    "2. + MMR, k=6":
+    "1. Baseline (similarity search, plain prompt)":
+        RAGConfig(k=6, search_type="similarity", use_filters=False, translate=False, grounded=False),
+    "2. + MMR (diverse results)":
         RAGConfig(k=6, search_type="mmr", use_filters=False, translate=False, grounded=False),
     "3. + Portuguese query + metadata filters":
         RAGConfig(k=6, search_type="mmr", use_filters=True, translate=True, grounded=False),
@@ -154,7 +155,7 @@ def main():
         summary.append({
             "config": name,
             "sql_accuracy": mean(r["sql_correct"] for r in rows if "sql_correct" in r),
-            "precision": mean(r.get("precision") for r in rows),
+            "precision": mean(r.get("precision") for r in answerable),
             "faithfulness": mean(r["faithful"] for r in answerable if "faithful" in r),
             "answer_rate": mean(not r["refused"] for r in answerable),
             "correct_refusals": mean(r["refused"] for r in unanswerable),

@@ -13,7 +13,7 @@ EXAMPLES = [
     "What was the monthly revenue trend in 2017?",
     "Which 5 states have the highest late-delivery rate?",
     "What do customers complain about most?",
-    "Which category has the lowest average review score, and what do customers say about it?",
+    "Which category with at least 100 orders has the lowest average review score, and what do customers say about it?",
     "Does late delivery hurt review scores, and what do late customers say?",
     "What is the company's refund policy?",
 ]
