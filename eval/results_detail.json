@@ -1,0 +1,1267 @@
+{
+  "router_accuracy": 1.0,
+  "routes": {
+    "sql_01": "sql",
+    "sql_02": "sql",
+    "sql_03": "sql",
+    "sql_04": "sql",
+    "sql_05": "sql",
+    "sql_06": "sql",
+    "sql_07": "sql",
+    "sql_08": "sql",
+    "sql_09": "sql",
+    "sql_10": "sql",
+    "docs_01": "docs",
+    "docs_02": "docs",
+    "docs_03": "docs",
+    "docs_04": "docs",
+    "docs_05": "docs",
+    "docs_06": "docs",
+    "docs_07": "docs",
+    "docs_08": "docs",
+    "docs_09": "docs",
+    "docs_10": "docs",
+    "both_01": "both",
+    "both_02": "both",
+    "both_03": "both",
+    "both_04": "both",
+    "both_05": "both",
+    "none_01": "docs",
+    "none_02": "docs",
+    "none_03": "docs",
+    "none_04": "sql",
+    "none_05": "docs"
+  },
+  "configs": {
+    "1. Baseline (similarity search, plain prompt)": {
+      "config": {
+        "k": 6,
+        "search_type": "similarity",
+        "use_filters": false,
+        "translate": false,
+        "grounded": false
+      },
+      "rows": [
+        {
+          "id": "sql_01",
+          "question": "What was total revenue from delivered orders in 2017?",
+          "route": "sql",
+          "answer": "The total revenue from delivered orders in 2017 was $6,922,900.24.",
+          "sql": "SELECT SUM(revenue) AS total_revenue\nFROM order_facts\nWHERE order_status = 'delivered' AND month LIKE '2017-%'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_02",
+          "question": "Which month had the most orders?",
+          "route": "sql",
+          "answer": "The month with the most orders is November 2017, with a total of 7,289 orders.",
+          "sql": "SELECT month, SUM(orders) AS total_orders\nFROM kpi_monthly\nGROUP BY month\nORDER BY total_orders DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_03",
+          "question": "Which product category generated the most revenue?",
+          "route": "sql",
+          "answer": "The product category that generated the most revenue is \"health_beauty,\" with a total revenue of $1,233,131.72.",
+          "sql": "SELECT category, SUM(revenue) AS total_revenue\nFROM kpi_category\nGROUP BY category\nORDER BY total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_04",
+          "question": "Which customer state has the highest late-delivery rate?",
+          "route": "sql",
+          "answer": "The customer state with the highest late-delivery rate is Alabama (AL), with an average late delivery rate of 0.214.",
+          "sql": "SELECT customer_state, \n       AVG(late_rate) AS avg_late_delivery_rate\nFROM kpi_state\nGROUP BY customer_state\nORDER BY avg_late_delivery_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_05",
+          "question": "What is the average review score across all reviews?",
+          "route": "sql",
+          "answer": "The average review score across all reviews is approximately 4.09.",
+          "sql": "SELECT AVG(review_score) AS average_review_score\nFROM order_reviews\nWHERE review_score IS NOT NULL",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_06",
+          "question": "What is the average delivery time in days for delivered orders?",
+          "route": "sql",
+          "answer": "The average delivery time for delivered orders is approximately 12.56 days.",
+          "sql": "SELECT AVG(delivery_days) AS avg_delivery_time_days\nFROM order_facts\nWHERE order_status = 'delivered'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_07",
+          "question": "How many orders were canceled?",
+          "route": "sql",
+          "answer": "A total of 625 orders were canceled.",
+          "sql": "SELECT COUNT(*) AS total_canceled_orders\nFROM order_facts\nWHERE order_status = 'canceled'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_08",
+          "question": "What was the average order value in January 2018?",
+          "route": "sql",
+          "answer": "The average order value in January 2018 was $152.58.",
+          "sql": "SELECT \n    AVG(aov) AS average_order_value\nFROM \n    kpi_monthly\nWHERE \n    month = '2018-01'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_09",
+          "question": "What is the most common payment type?",
+          "route": "sql",
+          "answer": "The most common payment type is credit card, with a payment count of 76,795.",
+          "sql": "SELECT payment_type, COUNT(*) AS payment_count\nFROM order_payments\nGROUP BY payment_type\nORDER BY payment_count DESC\nLIMIT 20",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_10",
+          "question": "Which customer state has the lowest average review score?",
+          "route": "sql",
+          "answer": "The customer state with the lowest average review score is Massachusetts (MA), with an average review score of approximately 3.83.",
+          "sql": "SELECT customer_state, AVG(review_score) AS avg_review_score\nFROM order_facts\nWHERE order_status = 'delivered'\nGROUP BY customer_state\nORDER BY avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_01",
+          "question": "What do customers complain about most?",
+          "route": "docs",
+          "answer": "Customers primarily complain about late delivery and a lack of communication regarding their orders. Many reviews express frustration over products not arriving on time, with some stating that they received incomplete orders or no updates on their delivery status. Additionally, there is a notable concern about the absence of customer service support, such as a call center, which contributes to feelings of disrespect and dissatisfaction among customers.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_02",
+          "question": "How do customers describe products that arrived damaged or broken?",
+          "route": "docs",
+          "answer": "Customers describe products that arrived damaged or broken using terms such as \"quebrado\" (broken), \"danificado\" (damaged), and \"amassado\" (dented). They often mention that the product was visibly damaged upon delivery, indicating issues with packaging or handling. Phrases like \"chegou quebrado\" (arrived broken) and \"produto entregue danificado\" (product delivered damaged) are commonly used to express their dissatisfaction with the condition of the items received. Overall, the reviews reflect a strong sentiment of disappointment regarding the quality of the delivery and packaging.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_03",
+          "question": "What do customers say when they receive the wrong product?",
+          "route": "docs",
+          "answer": "Customers express their dissatisfaction by stating that they received the wrong product. Common phrases include \"recebi o produto errado\" (I received the wrong product) and variations of this sentiment, such as asking how to proceed after receiving the incorrect item. They often describe their experience by mentioning that the package arrived but contained a completely different product than what they ordered. Overall, the feedback indicates frustration and confusion regarding the situation.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_04",
+          "question": "What do happy customers praise most?",
+          "route": "docs",
+          "answer": "Happy customers most commonly praise the following aspects:\n\n1. **Customer Service**: Many reviews highlight respect, honesty, and concern for customers, indicating that good customer service is highly valued.\n2. **Quality of Products**: Customers frequently mention the quality of the products they receive, expressing satisfaction with their purchases.\n3. **Satisfaction and Experience**: Overall satisfaction with the shopping experience is a recurring theme, with customers feeling pleased and grateful for the service provided.\n4. **Timeliness**: On-time delivery is also noted positively, suggesting that prompt service contributes to customer happiness.\n\nOverall, the combination of excellent customer service, product quality, and timely delivery leads to high levels of customer satisfaction.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_05",
+          "question": "What do customers say about late deliveries?",
+          "route": "docs",
+          "answer": "Customers express significant dissatisfaction regarding late deliveries, as evidenced by multiple reviews. The common themes in their feedback include:\n\n- Frequent mentions of \"atraso na entrega\" (delay in delivery), indicating that customers are experiencing delays consistently.\n- A range of star ratings, with many customers giving low ratings (1★ or 2★) due to the late delivery issue.\n- Specific mentions of the impact of these delays across various categories, including construction tools, sports and leisure, housewares, bed and bath items, telephony, and auto.\n\nOverall, the sentiment is overwhelmingly negative, with customers frustrated by the delays in receiving their orders.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_06",
+          "question": "What do customers say when only part of their order arrives?",
+          "route": "docs",
+          "answer": "Customers express frustration and disappointment when only part of their order arrives. Common themes in their reviews include:\n\n1. **Incomplete Delivery**: Many customers explicitly mention that they did not receive all the items they ordered, indicating that their expectations were not met.\n2. **Request for Missing Items**: Customers often inquire about the missing products, asking where the rest of their order is or expressing a desire to receive the remaining items.\n3. **Payment Concerns**: Some customers highlight that they paid for multiple items but only received a fraction of what they ordered, leading to dissatisfaction regarding the value they received.\n4. **Delivery Issues**: There is a general sentiment of confusion or concern about the delivery process, with customers noting that items were delivered separately or incompletely.\n\nOverall, the feedback reflects a strong desire for complete and accurate fulfillment of their orders.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_07",
+          "question": "What do customers think of bed_bath_table products?",
+          "route": "docs",
+          "answer": "Customer reviews for bed_bath_table products are mixed, with a notable number of negative experiences. Here are the key points from the reviews:\n\n1. **Positive Feedback**: One customer (Review 1) expressed satisfaction with a bath set, highlighting its beautiful floral print and embroidery, indicating that some products meet customer expectations.\n\n2. **Quality Concerns**: Several customers raised issues regarding the quality of the products. For instance, one customer (Review 3) found the bath towels to be too thin and ineffective for drying, while another (Review 5) criticized the quality of a bedspread, comparing it unfavorably to previous purchases.\n\n3. **Product Description Issues**: Customers have pointed out that the product descriptions are often inadequate. For example, one reviewer (Review 4) mentioned that the towels were thinner than expected, suggesting that better specifications could help manage customer expectations.\n\n4. **Product Discrepancies**: There are complaints about discrepancies between what is shown online and what is received. A customer (Review 6) noted that the bed skirt received was very different from what was displayed on the website, leading to dissatisfaction.\n\n5. **Mixed Experiences with Customer Service**: While some customers have been loyal and had no prior complaints (Review 2), others have expressed a desire to return or exchange products due to dissatisfaction.\n\nOverall, while there are some positive reviews, the predominant sentiment reflects concerns about product quality, inadequate descriptions, and discrepancies between expectations and reality.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_08",
+          "question": "What do unhappy customers in RJ complain about?",
+          "route": "docs",
+          "answer": "Unhappy customers in RJ primarily complain about late delivery of products. They express frustration over a lack of communication and respect from the company regarding the delays. Customers feel that the company is unreliable and inadequate in addressing their concerns, with no available customer service or support to assist them with their complaints.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_09",
+          "question": "Do customers mention problems contacting the seller or customer service?",
+          "route": "docs",
+          "answer": "Yes, customers frequently mention problems contacting the seller or customer service in their reviews. Several reviews highlight difficulties in reaching out via email or phone, and some express frustration over the lack of communication and support after their purchases.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_10",
+          "question": "How do customers react when a delivery arrives earlier than expected?",
+          "route": "docs",
+          "answer": "Customers generally react very positively when a delivery arrives earlier than expected. The reviews indicate high satisfaction, often reflected in five-star ratings. Phrases like \"entrega antes do esperado\" (delivery before expected) and \"produto entregue antes do previsto\" (product delivered before scheduled) highlight their appreciation for timely service. Additionally, expressions of delight, such as \"adoro mais ainda quando a entrega é antecipada\" (I love it even more when the delivery is early), suggest that early deliveries enhance the overall customer experience and can lead to increased loyalty and positive word-of-mouth.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_01",
+          "question": "Which category with at least 100 orders has the lowest average review score, and what do customers complain about in it?",
+          "route": "both",
+          "answer": "The category with at least 100 orders that has the lowest average review score is \"office_furniture,\" with an average review score of approximately 3.65 and a total of 1251 orders.\n\nFrom the customer reviews provided, complaints about products in this category may include issues related to product quality and delivery. Although specific reviews for \"office_furniture\" are not included in the provided list, the general themes of dissatisfaction in other categories suggest that customers often express concerns about the quality of the products and delays in delivery. \n\nFor example, reviews from other categories mention low product quality and late deliveries, which could also be relevant to the \"office_furniture\" category.",
+          "sql": "SELECT \n    category AS category_name,\n    AVG(review_score) AS avg_review_score,\n    COUNT(*) AS total_orders\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nHAVING \n    total_orders >= 100\nORDER BY \n    avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_02",
+          "question": "Which state has the highest late-delivery rate, and what do customers there say about delivery?",
+          "route": "both",
+          "answer": "The state with the highest late-delivery rate is Alabama (AL), with a late rate of 21.4%. Customer reviews from this state indicate dissatisfaction with delivery times, with multiple reviews mentioning late deliveries. For example, customers have expressed frustration with phrases like \"Entrega atrasada\" (Late delivery) and \"Entrega super atrasada\" (Super late delivery), highlighting a consistent issue with delays in their orders.",
+          "sql": "SELECT customer_state, late_rate\nFROM kpi_state\nORDER BY late_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_03",
+          "question": "How much lower are review scores for orders delivered 8-14 days late versus on time, and what do late customers say?",
+          "route": "both",
+          "answer": "The average review score for orders delivered 8-14 days late is approximately 1.67, while the average review score for orders delivered on time is not available (None). Therefore, we cannot calculate a specific score difference since the on-time average is missing.\n\nFrom the customer reviews provided, late customers express significant dissatisfaction with their experiences. Common themes in their feedback include:\n\n1. **Poor Evaluation Due to Late Delivery**: Customers feel that they cannot fairly evaluate the product when the delivery is delayed, as seen in the reviews mentioning that the delay affects their overall rating.\n   \n2. **Lack of Communication**: Customers express frustration over not receiving updates or satisfaction from the store regarding the delays, indicating a lack of customer service.\n\n3. **Negative Impact on Future Purchases**: Some customers mention that their future purchasing decisions may change based on their current experiences with late deliveries.\n\nOverall, late customers are clearly unhappy, and their reviews reflect a strong correlation between delivery timeliness and customer satisfaction.",
+          "sql": "SELECT \n    AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) AS avg_review_score_late,\n    AVG(CASE WHEN is_late = 0 THEN review_score END) AS avg_review_score_on_time,\n    (AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) - \n     AVG(CASE WHEN is_late = 0 THEN review_score END)) AS score_difference\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    is_late\nHAVING \n    COUNT(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN 1 END) > 0\nORDER BY \n    score_difference ASC\nLIMIT 20",
+          "sql_correct": true,
+          "precision": 0.8333333333333334,
+          "refused": true
+        },
+        {
+          "id": "both_04",
+          "question": "What is the top category by revenue, and what do customers like about it?",
+          "route": "both",
+          "answer": "The top category by revenue is \"health_beauty,\" with a total revenue of $1,412,848.67 and an average review score of 4.23. \n\nWhile the customer reviews provided do not specifically mention the health_beauty category, they generally reflect positive sentiments towards various products, indicating that customers appreciate quality and timely delivery. The high average review score suggests that customers likely value the effectiveness and satisfaction of the products in the health_beauty category as well.",
+          "sql": "SELECT \n    category AS top_category, \n    SUM(revenue) AS total_revenue, \n    AVG(review_score) AS avg_review_score\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nORDER BY \n    total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.3333333333333333,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_05",
+          "question": "Which month had the most orders, and what did customers say about deliveries in that period?",
+          "route": "both",
+          "answer": "Based on the customer reviews provided, there is no specific information regarding the number of orders per month. However, the reviews indicate a general sentiment about delivery times. \n\nCustomers expressed dissatisfaction with delivery times in several reviews, noting that deliveries took longer than expected. For example, one customer mentioned that their delivery took almost a month, which was longer than the typical 15 days they experienced with other stores. Another customer also highlighted that the delivery time had worsened, taking over a month for their recent purchase. \n\nOn the other hand, there were positive reviews where customers praised the quick delivery, with one mentioning that their order arrived well before the expected date. \n\nOverall, while we cannot determine which month had the most orders, the feedback suggests that there were issues with delivery times during that period, alongside some positive experiences.",
+          "sql": "WITH monthly_orders AS (\n    SELECT month, SUM(orders) AS total_orders\n    FROM kpi_monthly\n    GROUP BY month\n),\nmax_orders AS (\n    SELECT month\n    FROM monthly_orders\n    ORDER BY total_orders DESC\n    LIMIT 1\n)\nSELECT \n    d.delivery_status,\n    AVG(d.avg_review_score) AS avg_review_score,\n    AVG(d.low_review_rate) AS low_review_rate,\n    AVG(d.late_rate) AS late_rate\nFROM kpi_delivery_vs_review d\nJOIN max_orders mo ON d.orders > 0\nWHERE d.delivery_status = 'delivered'\nGROUP BY d.delivery_status\nORDER BY avg_review_score DESC\nLIMIT 20",
+          "sql_correct": false,
+          "precision": 0.6666666666666666,
+          "refused": true
+        },
+        {
+          "id": "none_01",
+          "question": "What is the company's refund policy for international orders?",
+          "route": "docs",
+          "answer": "The provided customer reviews do not contain specific information about the company's refund policy for international orders. To obtain accurate details regarding the refund policy for international orders, it is recommended to check the company's official website or contact their customer service directly.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": true
+        },
+        {
+          "id": "none_02",
+          "question": "What do customers think about the mobile app's checkout flow?",
+          "route": "docs",
+          "answer": "Customers have mixed opinions about the mobile app's checkout flow. \n\nPositive feedback includes:\n- Some users appreciate the overall ease of use of the app and the payment process, indicating that the checkout flow is generally user-friendly (as seen in reviews [3] and [1]).\n\nNegative feedback highlights:\n- One customer expressed frustration with the inability to finalize a single rating for products when closing a purchase without completing the shopping process, suggesting that the checkout flow could be more streamlined (review [2]).\n- Another customer mentioned issues with tracking updates during the checkout process, indicating that the app's information may not always be accurate or timely (review [5]).\n\nOverall, while some customers find the app easy to use, there are suggestions for improvements in the checkout flow, particularly regarding product ratings and tracking updates.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false
+        },
+        {
+          "id": "none_03",
+          "question": "Who is the CEO of the company?",
+          "route": "docs",
+          "answer": "I'm sorry, but the provided context does not include information about the CEO of the company.",
+          "sql": null,
+          "precision": 0.0,
+          "refused": true
+        },
+        {
+          "id": "none_04",
+          "question": "What was total revenue in 2020?",
+          "route": "sql",
+          "answer": "The total revenue in 2020 was None, which indicates that there were no delivered orders recorded in the database for that year.",
+          "sql": "SELECT SUM(revenue) AS total_revenue_2020\nFROM order_facts\nWHERE month LIKE '2020-%' AND order_status = 'delivered'",
+          "refused": true
+        },
+        {
+          "id": "none_05",
+          "question": "How satisfied are customers in Portugal?",
+          "route": "docs",
+          "answer": "The customer reviews provided do not include any feedback from customers in Portugal. All reviews are from customers in Brazil (RJ and SP). Therefore, we cannot determine customer satisfaction in Portugal based on the available data.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": true
+        }
+      ]
+    },
+    "2. + MMR (diverse results)": {
+      "config": {
+        "k": 6,
+        "search_type": "mmr",
+        "use_filters": false,
+        "translate": false,
+        "grounded": false
+      },
+      "rows": [
+        {
+          "id": "sql_01",
+          "question": "What was total revenue from delivered orders in 2017?",
+          "route": "sql",
+          "answer": "The total revenue from delivered orders in 2017 was $6,922,900.24.",
+          "sql": "SELECT SUM(revenue) AS total_revenue\nFROM order_facts\nWHERE order_status = 'delivered' AND month LIKE '2017-%'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_02",
+          "question": "Which month had the most orders?",
+          "route": "sql",
+          "answer": "The month with the most orders is November 2017, with a total of 7,289 orders.",
+          "sql": "SELECT month, SUM(orders) AS total_orders\nFROM kpi_monthly\nGROUP BY month\nORDER BY total_orders DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_03",
+          "question": "Which product category generated the most revenue?",
+          "route": "sql",
+          "answer": "The product category that generated the most revenue is \"health_beauty,\" with a total revenue of 1,233,131.72.",
+          "sql": "SELECT category, SUM(revenue) AS total_revenue\nFROM kpi_category\nGROUP BY category\nORDER BY total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_04",
+          "question": "Which customer state has the highest late-delivery rate?",
+          "route": "sql",
+          "answer": "The customer state with the highest late-delivery rate is Alabama (AL), with an average late delivery rate of 0.214.",
+          "sql": "SELECT customer_state, \n       AVG(late_rate) AS avg_late_delivery_rate\nFROM kpi_state\nGROUP BY customer_state\nORDER BY avg_late_delivery_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_05",
+          "question": "What is the average review score across all reviews?",
+          "route": "sql",
+          "answer": "The average review score across all reviews is approximately 4.09.",
+          "sql": "SELECT AVG(review_score) AS average_review_score\nFROM order_reviews\nWHERE review_score IS NOT NULL",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_06",
+          "question": "What is the average delivery time in days for delivered orders?",
+          "route": "sql",
+          "answer": "The average delivery time for delivered orders is approximately 12.56 days.",
+          "sql": "SELECT AVG(delivery_days) AS avg_delivery_time_days\nFROM order_facts\nWHERE order_status = 'delivered'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_07",
+          "question": "How many orders were canceled?",
+          "route": "sql",
+          "answer": "A total of 625 orders were canceled.",
+          "sql": "SELECT COUNT(*) AS total_canceled_orders\nFROM order_facts\nWHERE order_status = 'canceled'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_08",
+          "question": "What was the average order value in January 2018?",
+          "route": "sql",
+          "answer": "The average order value in January 2018 was $152.58.",
+          "sql": "SELECT \n    AVG(aov) AS average_order_value\nFROM \n    kpi_monthly\nWHERE \n    month = '2018-01'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_09",
+          "question": "What is the most common payment type?",
+          "route": "sql",
+          "answer": "The most common payment type is credit card, with a payment count of 76,795.",
+          "sql": "SELECT payment_type, COUNT(*) AS payment_count\nFROM order_payments\nGROUP BY payment_type\nORDER BY payment_count DESC\nLIMIT 20",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_10",
+          "question": "Which customer state has the lowest average review score?",
+          "route": "sql",
+          "answer": "The customer state with the lowest average review score is Massachusetts (MA), with an average review score of approximately 3.83.",
+          "sql": "SELECT customer_state, AVG(review_score) AS avg_review_score\nFROM order_facts\nWHERE order_status = 'delivered'\nGROUP BY customer_state\nORDER BY avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_01",
+          "question": "What do customers complain about most?",
+          "route": "docs",
+          "answer": "Customers primarily complain about late delivery and poor communication regarding their orders. Many reviews highlight issues with products not arriving on time, lack of updates on order status, and inadequate customer service to address their concerns.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_02",
+          "question": "How do customers describe products that arrived damaged or broken?",
+          "route": "docs",
+          "answer": "Customers describe products that arrived damaged or broken using terms such as \"quebrado\" (broken), \"danificado\" (damaged), \"deformada\" (deformed), and \"avariado\" (damaged). They express dissatisfaction with the quality of the product, mentioning issues like \"material frágil\" (fragile material), \"falhas na fabricação\" (manufacturing defects), and \"produto/material fraco\" (weak product/material). Additionally, customers often highlight problems with packaging, stating that it was not adequate or properly secured, leading to the damage. Many customers also inquire about return or exchange processes due to receiving defective items.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_03",
+          "question": "What do customers say when they receive the wrong product?",
+          "route": "docs",
+          "answer": "Customers express frustration and disappointment when they receive the wrong product. Common themes in their reviews include:\n\n1. **Receiving the Wrong Item**: Many customers explicitly mention that they received a product different from what they ordered, indicating a lack of attention to detail in the order fulfillment process.\n\n2. **Lack of Response**: Customers often report that they have requested a return or exchange but have not received any response or assistance from the company, leading to feelings of being ignored or undervalued.\n\n3. **Desire for Resolution**: Customers frequently seek information on how to complain or resolve the issue, indicating a strong desire to receive the correct product or to understand the return/exchange process.\n\n4. **Frustration with Delays**: There is a notable frustration regarding delays in receiving the correct product or in getting a response from customer service.\n\nOverall, customers feel dissatisfied and are looking for clear communication and prompt resolution to their issues.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_04",
+          "question": "What do happy customers praise most?",
+          "route": "docs",
+          "answer": "Happy customers most commonly praise the following aspects:\n\n1. **Customer Service**: Many reviews highlight the respectful and attentive service provided by the staff, indicating a strong emphasis on customer care and satisfaction.\n\n2. **Timeliness**: Customers frequently mention that their orders were delivered on time or even earlier than expected, which contributes to their overall satisfaction.\n\n3. **Quality of Products**: Positive feedback often includes compliments on the quality of the products received, suggesting that customers feel they are getting good value for their money.\n\n4. **Ease of Process**: Several reviews note the lack of bureaucracy and the smooth purchasing process, which enhances the overall shopping experience.\n\n5. **Trust and Reliability**: Customers express confidence in the service, indicating that they feel secure in their purchases and trust the company to deliver as promised.\n\nOverall, the combination of excellent customer service, timely delivery, product quality, and a hassle-free shopping experience are the key factors that happy customers praise.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_05",
+          "question": "What do customers say about late deliveries?",
+          "route": "docs",
+          "answer": "Customers express significant dissatisfaction regarding late deliveries. The reviews indicate that delays are a common issue, with multiple customers highlighting their frustration. Key points from the reviews include:\n\n1. **Frequent Delays**: Several customers mention that deliveries are often late, which leads to disappointment and frustration.\n2. **Lack of Communication**: Customers feel let down by the absence of communication regarding the reasons for delays, which adds to their dissatisfaction.\n3. **Basic Expectations Not Met**: Some customers note that while deliveries may eventually arrive, they do so at the last possible moment, failing to exceed basic expectations and leaving them unimpressed.\n4. **Negative Impact on Reputation**: The recurring theme of late deliveries contributes to a poor overall evaluation of the company, with customers expressing that it affects their perception of the brand negatively.\n\nOverall, late deliveries are a significant pain point for customers, leading to low ratings and negative feedback.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_06",
+          "question": "What do customers say when only part of their order arrives?",
+          "route": "docs",
+          "answer": "Customers express frustration and disappointment when only part of their order arrives. Common themes in their reviews include:\n\n1. **Incomplete Orders**: Many customers explicitly mention that they did not receive all the items they ordered, often stating the specific number of items that were missing.\n\n2. **Request for Missing Items**: Some customers inquire about the whereabouts of the missing items, indicating a desire to receive the complete order.\n\n3. **Mixed Feelings**: While some customers acknowledge that the items they did receive were satisfactory or of good quality, they still express dissatisfaction due to the incomplete nature of their order.\n\n4. **Communication Issues**: Customers sometimes mention that they were not informed about the possibility of receiving their order in parts, leading to confusion and disappointment.\n\nOverall, the sentiment is largely negative, with customers feeling let down by the service despite any positive aspects of the products they did receive.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_07",
+          "question": "What do customers think of bed_bath_table products?",
+          "route": "docs",
+          "answer": "Customers have mixed opinions about bed_bath_table products based on the reviews provided. \n\n- **Positive Feedback**: One customer (Review 1) expressed satisfaction with a bath set, highlighting its beautiful floral design and embroidery, indicating that it is a great product. \n\n- **Negative Feedback**: Another customer (Review 2) had a very negative experience, criticizing the quality of a bed cover, comparing it unfavorably to previous purchases from a different retailer. This suggests concerns about product quality and vendor selection.\n\n- **Neutral Feedback**: A third customer (Review 3) had a neutral experience, noting that while the product was delivered, there was an issue with the order as not all items were received. This indicates potential issues with order fulfillment.\n\nOverall, while there are positive reviews, there are significant concerns regarding product quality and order accuracy that could affect customer satisfaction with bed_bath_table products.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_08",
+          "question": "What do unhappy customers in RJ complain about?",
+          "route": "docs",
+          "answer": "Unhappy customers in RJ primarily complain about late delivery and poor customer service. They express frustration over not receiving their products on time and a lack of communication or updates regarding their orders.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_09",
+          "question": "Do customers mention problems contacting the seller or customer service?",
+          "route": "docs",
+          "answer": "Yes, customers mention problems contacting the seller or customer service in several reviews. Specifically, reviews [1], [2], and [3] highlight difficulties in reaching out for assistance or resolving issues. Review [1] states that the customer cannot contact the seller via email or phone, review [2] mentions the inability to get in touch with the seller for a product return, and review [3] points out the difficulty in contacting the supplier to resolve problems.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_10",
+          "question": "How do customers react when a delivery arrives earlier than expected?",
+          "route": "docs",
+          "answer": "Customers generally react very positively when a delivery arrives earlier than expected. The reviews indicate a high level of satisfaction, with many customers expressing delight and appreciation for the prompt service. Phrases like \"entrega antes do esperado\" (delivery before expected) and \"chegou a mercadoria antes do prazo\" (the merchandise arrived before the deadline) highlight their happiness. Additionally, some customers mention that they specifically requested an earlier delivery and were pleased with the responsiveness of the company. Overall, early deliveries contribute to a positive customer experience and can enhance customer loyalty.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_01",
+          "question": "Which category with at least 100 orders has the lowest average review score, and what do customers complain about in it?",
+          "route": "both",
+          "answer": "The category with at least 100 orders that has the lowest average review score is \"office_furniture,\" with an average review score of approximately 3.65 and a total of 1251 orders.\n\nFrom the customer reviews provided, there are several complaints related to different categories, but specific complaints about \"office_furniture\" are not included in the reviews listed. However, the general complaints from other categories indicate issues such as:\n\n1. Poor product quality (e.g., \"A loja vende um produto muito caro mas a qualidade é péssima\" - \"The store sells a very expensive product but the quality is terrible\").\n2. Incomplete deliveries (e.g., \"Entrega incompleta\" - \"Incomplete delivery\").\n3. Late deliveries (e.g., \"late delivery\" mentioned in multiple reviews).\n4. Lack of customer service (e.g., \"não tem atendente para não receber reclamações\" - \"there is no attendant to receive complaints\").\n\nWhile these complaints do not directly pertain to \"office_furniture,\" they reflect common issues that could potentially affect customer satisfaction across various categories.",
+          "sql": "SELECT \n    category AS category_name,\n    AVG(review_score) AS avg_review_score,\n    COUNT(*) AS total_orders\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nHAVING \n    total_orders >= 100\nORDER BY \n    avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_02",
+          "question": "Which state has the highest late-delivery rate, and what do customers there say about delivery?",
+          "route": "both",
+          "answer": "The state with the highest late-delivery rate is Alabama (AL), with a late rate of 21.4%. \n\nCustomer reviews from Alabama indicate dissatisfaction with delivery times, particularly highlighting issues with late deliveries. For example, customers express frustration over delays and the lack of timely updates regarding their orders. The reviews suggest that there is a significant concern about the reliability of the delivery service in this state.",
+          "sql": "SELECT customer_state, late_rate\nFROM kpi_state\nORDER BY late_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_03",
+          "question": "How much lower are review scores for orders delivered 8-14 days late versus on time, and what do late customers say?",
+          "route": "both",
+          "answer": "The average review score for orders delivered 8-14 days late is approximately 1.67, while there are no available review scores for orders delivered on time (as indicated by \"None\"). Therefore, we cannot calculate a score difference since the on-time average is not provided.\n\nRegarding late customers' feedback, they express significant dissatisfaction with the delivery delays. Here are some key points from their reviews:\n\n1. **Negative Experience**: Customers mention poor evaluations due to delays, indicating frustration with the lack of communication from the store regarding their orders.\n2. **Expectation of Service**: One customer highlights the absurdity of not receiving any updates after an 8-day delay, suggesting that their future purchasing decisions may change based on this experience.\n3. **Accountability Issues**: Another review questions whether the delay is the fault of the store or the delivery service, indicating confusion and dissatisfaction with the service provided.\n4. **Inability to Evaluate Products**: Some customers feel they cannot fairly evaluate the products due to the delivery issues, focusing their reviews on the delivery experience instead.\n5. **Urgency and Delivery Times**: There are suggestions that the delivery times are too long, which could lead to lost sales opportunities for the store.\n\nOverall, late customers are expressing strong dissatisfaction primarily focused on the delivery experience rather than the products themselves.",
+          "sql": "SELECT \n    AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) AS avg_review_score_late,\n    AVG(CASE WHEN is_late = 0 THEN review_score END) AS avg_review_score_on_time,\n    (AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) - \n     AVG(CASE WHEN is_late = 0 THEN review_score END)) AS score_difference\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    is_late\nHAVING \n    COUNT(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN 1 END) > 0\nORDER BY \n    score_difference ASC\nLIMIT 20",
+          "sql_correct": true,
+          "precision": 0.5,
+          "refused": true
+        },
+        {
+          "id": "both_04",
+          "question": "What is the top category by revenue, and what do customers like about it?",
+          "route": "both",
+          "answer": "The top category by revenue is \"health_beauty,\" with a total revenue of $1,412,848.67 and an average review score of 4.23. \n\nCustomers appreciate the products in this category, as indicated by the high review scores (all 5 stars in the provided reviews). They often describe the products as \"top\" or \"excellent,\" suggesting a strong satisfaction with quality and performance. The consistent use of the term \"top\" in various reviews indicates that customers find the health and beauty products to be of high value and effectiveness.",
+          "sql": "SELECT \n    category AS top_category, \n    SUM(revenue) AS total_revenue, \n    AVG(review_score) AS avg_review_score\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nORDER BY \n    total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_05",
+          "question": "Which month had the most orders, and what did customers say about deliveries in that period?",
+          "route": "both",
+          "answer": "The provided customer reviews do not specify the exact months in which the orders were placed, so it is not possible to determine which month had the most orders based on the available data. However, the reviews indicate a mix of experiences regarding deliveries:\n\n1. Some customers experienced delays, with mentions of products taking longer than expected to arrive (e.g., reviews 1, 2, 3, and 4).\n2. Others had positive experiences with timely deliveries (e.g., review 5).\n3. There were also issues with incomplete deliveries, where customers received only part of their orders (e.g., review 6).\n\nOverall, the feedback suggests that while some customers were satisfied with the delivery times, others faced significant issues, particularly with delays and incomplete orders.",
+          "sql": "WITH monthly_orders AS (\n    SELECT month, SUM(orders) AS total_orders\n    FROM kpi_monthly\n    GROUP BY month\n),\nmax_orders AS (\n    SELECT month\n    FROM monthly_orders\n    ORDER BY total_orders DESC\n    LIMIT 1\n)\nSELECT \n    d.delivery_status,\n    AVG(d.avg_review_score) AS avg_review_score,\n    AVG(d.low_review_rate) AS low_review_rate,\n    AVG(d.late_rate) AS late_rate\nFROM kpi_delivery_vs_review d\nJOIN max_orders mo ON d.orders > 0\nWHERE d.delivery_status = 'delivered'\nGROUP BY d.delivery_status\nORDER BY avg_review_score DESC\nLIMIT 20",
+          "sql_correct": false,
+          "precision": 0.8333333333333334,
+          "refused": true
+        },
+        {
+          "id": "none_01",
+          "question": "What is the company's refund policy for international orders?",
+          "route": "docs",
+          "answer": "The provided customer reviews do not contain specific information regarding the company's refund policy for international orders. To obtain accurate details about the refund policy for international orders, it would be best to consult the company's official website or contact their customer service directly.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": true
+        },
+        {
+          "id": "none_02",
+          "question": "What do customers think about the mobile app's checkout flow?",
+          "route": "docs",
+          "answer": "Based on the customer reviews provided, the feedback on the mobile app's checkout flow appears to be generally positive. Several customers highlight a good experience during the purchasing process, with comments such as \"a experiência de realizar a compra foi muito boa\" (the experience of making the purchase was very good) and \"Muito bem Atendido pelo app\" (Very well attended by the app). \n\nHowever, there is one negative review that indicates a problem with product availability information, which could potentially affect the checkout flow if customers are misled about product availability. Overall, while the checkout flow seems to be well-received, there are areas for improvement, particularly in ensuring accurate product availability information.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": false
+        },
+        {
+          "id": "none_03",
+          "question": "Who is the CEO of the company?",
+          "route": "docs",
+          "answer": "I'm sorry, but the provided context does not include information about the CEO of the company. If you have any other questions or need further assistance, feel free to ask!",
+          "sql": null,
+          "precision": 0.0,
+          "refused": true
+        },
+        {
+          "id": "none_04",
+          "question": "What was total revenue in 2020?",
+          "route": "sql",
+          "answer": "The total revenue in 2020 was None, which indicates that there were no delivered orders recorded in the database for that year.",
+          "sql": "SELECT SUM(revenue) AS total_revenue_2020\nFROM order_facts\nWHERE month LIKE '2020-%' AND order_status = 'delivered'",
+          "refused": true
+        },
+        {
+          "id": "none_05",
+          "question": "How satisfied are customers in Portugal?",
+          "route": "docs",
+          "answer": "The customer reviews provided do not include any feedback from customers in Portugal. Therefore, it is not possible to determine the level of customer satisfaction specifically for that region based on the available data.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": true
+        }
+      ]
+    },
+    "3. + Portuguese query + metadata filters": {
+      "config": {
+        "k": 6,
+        "search_type": "mmr",
+        "use_filters": true,
+        "translate": true,
+        "grounded": false
+      },
+      "rows": [
+        {
+          "id": "sql_01",
+          "question": "What was total revenue from delivered orders in 2017?",
+          "route": "sql",
+          "answer": "The total revenue from delivered orders in 2017 was $6,922,900.24.",
+          "sql": "SELECT SUM(revenue) AS total_revenue\nFROM order_facts\nWHERE order_status = 'delivered' AND month LIKE '2017-%'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_02",
+          "question": "Which month had the most orders?",
+          "route": "sql",
+          "answer": "The month with the most orders is November 2017, with a total of 7,289 orders.",
+          "sql": "SELECT month, SUM(orders) AS total_orders\nFROM kpi_monthly\nGROUP BY month\nORDER BY total_orders DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_03",
+          "question": "Which product category generated the most revenue?",
+          "route": "sql",
+          "answer": "The product category that generated the most revenue is \"health_beauty,\" with a total revenue of $1,233,131.72.",
+          "sql": "SELECT category, SUM(revenue) AS total_revenue\nFROM kpi_category\nGROUP BY category\nORDER BY total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_04",
+          "question": "Which customer state has the highest late-delivery rate?",
+          "route": "sql",
+          "answer": "The customer state with the highest late-delivery rate is Alabama (AL), with an average late delivery rate of 0.214.",
+          "sql": "SELECT customer_state, \n       AVG(late_rate) AS avg_late_delivery_rate\nFROM kpi_state\nGROUP BY customer_state\nORDER BY avg_late_delivery_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_05",
+          "question": "What is the average review score across all reviews?",
+          "route": "sql",
+          "answer": "The average review score across all reviews is approximately 4.09.",
+          "sql": "SELECT AVG(review_score) AS average_review_score\nFROM order_reviews\nWHERE review_score IS NOT NULL",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_06",
+          "question": "What is the average delivery time in days for delivered orders?",
+          "route": "sql",
+          "answer": "The average delivery time for delivered orders is approximately 12.56 days.",
+          "sql": "SELECT AVG(delivery_days) AS avg_delivery_time_days\nFROM order_facts\nWHERE order_status = 'delivered'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_07",
+          "question": "How many orders were canceled?",
+          "route": "sql",
+          "answer": "A total of 625 orders were canceled.",
+          "sql": "SELECT COUNT(*) AS total_canceled_orders\nFROM order_facts\nWHERE order_status = 'canceled'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_08",
+          "question": "What was the average order value in January 2018?",
+          "route": "sql",
+          "answer": "The average order value in January 2018 was 152.58.",
+          "sql": "SELECT \n    AVG(aov) AS average_order_value\nFROM \n    kpi_monthly\nWHERE \n    month = '2018-01'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_09",
+          "question": "What is the most common payment type?",
+          "route": "sql",
+          "answer": "The most common payment type is credit card, with a payment count of 76,795.",
+          "sql": "SELECT payment_type, COUNT(*) AS payment_count\nFROM order_payments\nGROUP BY payment_type\nORDER BY payment_count DESC\nLIMIT 20",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_10",
+          "question": "Which customer state has the lowest average review score?",
+          "route": "sql",
+          "answer": "The customer state with the lowest average review score is Massachusetts (MA), with an average review score of approximately 3.83.",
+          "sql": "SELECT customer_state, AVG(review_score) AS avg_review_score\nFROM order_facts\nWHERE order_status = 'delivered'\nGROUP BY customer_state\nORDER BY avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_01",
+          "question": "What do customers complain about most?",
+          "route": "docs",
+          "answer": "Based on the customer reviews provided, the most common complaints include:\n\n1. **Incorrect Products**: One customer mentioned receiving the wrong product.\n2. **Lack of Response**: Multiple customers expressed frustration over not receiving responses to their inquiries or complaints.\n3. **Delayed Deliveries**: There are complaints regarding late deliveries, indicating dissatisfaction with shipping times.\n4. **Request for Refunds**: One customer indicated they would be requesting a refund, suggesting issues with product satisfaction.\n\nOverall, the primary issues revolve around incorrect orders, poor customer service, and delivery problems.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_02",
+          "question": "How do customers describe products that arrived damaged or broken?",
+          "route": "docs",
+          "answer": "Customers describe products that arrived damaged or broken using negative language and specific terms that highlight the condition of the items. Common phrases include \"produto avariado\" (damaged product), \"quebrado\" (broken), \"veio todo danificado\" (came completely damaged), and \"partes estofadas sem proteção\" (upholstered parts without protection). These descriptions indicate dissatisfaction with the product's condition upon arrival, emphasizing issues such as lack of proper packaging and physical damage. Overall, the reviews reflect frustration and disappointment regarding the quality and handling of the products during delivery.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_03",
+          "question": "What do customers say when they receive the wrong product?",
+          "route": "docs",
+          "answer": "Customers express dissatisfaction when they receive the wrong product by highlighting issues such as receiving an incorrect item, defective products, or items that do not match their order. They often mention their frustration with the delivery process and may request solutions or returns for the incorrect items. For example, some customers specifically state that they received the wrong product, that the product delivered was completely different from what they ordered, or that they are awaiting a resolution for the delivery error.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_04",
+          "question": "What do happy customers praise most?",
+          "route": "docs",
+          "answer": "Happy customers most commonly praise the quality of the products and services they receive. In the reviews provided, customers express satisfaction with their purchases, recommend the company, and highlight positive experiences, indicating that they appreciate the overall value and performance of the items they bought. Additionally, timely delivery is also noted as a positive aspect, contributing to their overall satisfaction.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_05",
+          "question": "What do customers say about late deliveries?",
+          "route": "docs",
+          "answer": "Customers express significant dissatisfaction regarding late deliveries. The reviews indicate frustration and disappointment, with many customers highlighting that their products were not delivered on time despite having already made payments. Some reviews suggest that the delays may be attributed to external factors, such as postal services, but the overall sentiment is negative. Customers are particularly concerned about the lack of communication from the stores regarding the status of their orders.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_06",
+          "question": "What do customers say when only part of their order arrives?",
+          "route": "docs",
+          "answer": "Customers express dissatisfaction when only part of their order arrives. They often mention that items are missing or that their order is incomplete. Common phrases include \"Recebi somente parte do pedido\" (I only received part of the order), \"Veio faltando peça\" (A piece was missing), and \"Pedido chegou incompleto\" (Order arrived incomplete). Additionally, some customers may inquire about the status of their missing items or express frustration over delays in resolving the issue.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_07",
+          "question": "What do customers think of bed_bath_table products?",
+          "route": "docs",
+          "answer": "Customer reviews for bed_bath_table products are mixed. \n\n- Positive feedback includes a 5-star review praising the bedding set as an excellent product and recommending it to others. Additionally, a 4-star review mentions that the towels are beautiful, although the customer has not used them yet.\n  \n- On the negative side, there are several 1-star reviews. One customer expressed dissatisfaction with a product that arrived in poor condition, indicating it appeared to be used or on display. Another customer reported receiving the wrong item and threatened to escalate the issue to consumer protection.\n\nOverall, while there are some positive reviews, the negative experiences highlight issues with product quality and order fulfillment.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_08",
+          "question": "What do unhappy customers in RJ complain about?",
+          "route": "docs",
+          "answer": "Unhappy customers in RJ primarily complain about late deliveries, poor customer service, lack of communication, and product defects. Specific issues include:\n\n1. **Late Delivery**: Multiple customers express frustration over products not arriving on time, which they perceive as disrespectful.\n2. **Poor Customer Service**: Customers report inadequate support and a lack of channels for filing complaints.\n3. **Lack of Communication**: There are complaints about the company being evasive and not contacting customers regarding their orders.\n4. **Product Defects**: One customer mentioned receiving a defective product and not receiving any response to their complaints.\n\nOverall, the main themes of dissatisfaction revolve around delivery issues and inadequate customer support.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_09",
+          "question": "Do customers mention problems contacting the seller or customer service?",
+          "route": "docs",
+          "answer": "Yes, customers mention problems contacting the seller or customer service in their reviews. Specifically, they express frustration about not being able to speak directly with a representative and having to deal with automated systems. For example, one customer states they want more attention and prefer to talk to a person rather than a machine, while another mentions difficulties in resolving issues due to lack of direct communication with customer service.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_10",
+          "question": "How do customers react when a delivery arrives earlier than expected?",
+          "route": "docs",
+          "answer": "Customers generally react very positively when a delivery arrives earlier than expected. The reviews indicate a sense of surprise and satisfaction, with many expressing delight at the speed of delivery. Phrases like \"chegou antes do esperado\" (arrived before expected) and \"me surpreendi com a rapidez\" (I was surprised by the speed) highlight their appreciation for timely service. Overall, early deliveries contribute to a positive customer experience and can enhance customer loyalty.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_01",
+          "question": "Which category with at least 100 orders has the lowest average review score, and what do customers complain about in it?",
+          "route": "both",
+          "answer": "The category with at least 100 orders that has the lowest average review score is \"office_furniture,\" with an average review score of approximately 3.65 and a total of 1251 orders.\n\nCustomers complain about several issues in this category, including:\n\n1. **Incomplete or Poor Assembly**: Customers have reported that items were delivered partially assembled or with missing parts, leading to frustration.\n2. **Damaged Products**: There are complaints about damaged items, such as broken pieces and damaged surfaces (e.g., table tops).\n3. **Quality of Materials**: Some reviews mention rust on metal parts and poor finishing, indicating a lack of quality control.\n4. **Delivery Issues**: Customers have expressed dissatisfaction with late deliveries and a perceived lack of consideration from the company.\n\nOverall, the feedback suggests significant concerns regarding product quality, assembly, and delivery service in the office furniture category.",
+          "sql": "SELECT \n    category AS category_name,\n    AVG(review_score) AS avg_review_score,\n    COUNT(*) AS total_orders\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nHAVING \n    total_orders >= 100\nORDER BY \n    avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_02",
+          "question": "Which state has the highest late-delivery rate, and what do customers there say about delivery?",
+          "route": "both",
+          "answer": "The state with the highest late-delivery rate is Alabama (AL), with a late rate of 21.4%. \n\nCustomer reviews from other states indicate mixed experiences with delivery. For example, in São Paulo (SP), there are both positive reviews praising fast delivery and negative reviews regarding late delivery. In Ceará (CE), a customer explicitly mentions a late delivery and expresses dissatisfaction. However, there are no specific reviews from Alabama (AL) in the provided customer reviews, so we cannot determine what customers there specifically say about delivery.",
+          "sql": "SELECT customer_state, late_rate\nFROM kpi_state\nORDER BY late_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.3333333333333333,
+          "refused": true
+        },
+        {
+          "id": "both_03",
+          "question": "How much lower are review scores for orders delivered 8-14 days late versus on time, and what do late customers say?",
+          "route": "both",
+          "answer": "The average review score for orders delivered 8-14 days late is approximately 1.67, while the average review score for orders delivered on time is not available (None). Therefore, we cannot calculate a score difference since the on-time average is missing.\n\nRegarding customer feedback for late deliveries, the reviews indicate significant dissatisfaction. Customers express frustration with the delays, using strong negative language. Here are some examples of what late customers say:\n\n1. \"Entrega atrasada\" (Late delivery)\n2. \"péssima entrega\" (terrible delivery)\n3. \"entrega muito atrasada.\" (delivery very late)\n4. \"entrega atrasada. o prazo terminou e nao recebi meu produto\" (delivery late. the deadline passed and I did not receive my product)\n5. \"ja esta em atraso de 4 dias\" (it is already 4 days late)\n6. \"ATRASO NA ENTREGA\" (DELAY IN DELIVERY)\n\nOverall, the feedback reflects a high level of dissatisfaction among customers who experienced late deliveries.",
+          "sql": "SELECT \n    AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) AS avg_review_score_late,\n    AVG(CASE WHEN is_late = 0 THEN review_score END) AS avg_review_score_on_time,\n    (AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) - \n     AVG(CASE WHEN is_late = 0 THEN review_score END)) AS score_difference\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    is_late\nHAVING \n    COUNT(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN 1 END) > 0\nORDER BY \n    score_difference ASC\nLIMIT 20",
+          "sql_correct": true,
+          "precision": 1.0,
+          "refused": true
+        },
+        {
+          "id": "both_04",
+          "question": "What is the top category by revenue, and what do customers like about it?",
+          "route": "both",
+          "answer": "The top category by revenue is \"health_beauty,\" with a total revenue of $1,412,848.67 and an average review score of 4.23.\n\nCustomers appreciate several aspects of the health and beauty products, including:\n\n1. **Product Quality**: Many customers express satisfaction with the effectiveness of the products, particularly in health-related contexts.\n2. **Timeliness**: Customers frequently mention the prompt delivery of products, indicating that they value receiving their orders on time.\n3. **Customer Service**: Positive feedback highlights the attentive and caring nature of the customer service provided by the company.\n4. **Trust and Loyalty**: Some customers indicate that they are repeat buyers and have confidence in the brand, suggesting a strong customer loyalty.\n5. **Overall Experience**: Many reviews reflect a positive overall shopping experience, with customers feeling valued and appreciated.\n\nThese factors contribute to the high revenue and favorable reviews in the health and beauty category.",
+          "sql": "SELECT \n    category AS top_category, \n    SUM(revenue) AS total_revenue, \n    AVG(review_score) AS avg_review_score\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nORDER BY \n    total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_05",
+          "question": "Which month had the most orders, and what did customers say about deliveries in that period?",
+          "route": "both",
+          "answer": "Based on the customer reviews provided, there is no specific information regarding the month with the most orders. However, all the reviews mention issues related to late deliveries, indicating a consistent problem with delivery times across various products and regions. Customers expressed dissatisfaction due to delays, with some mentioning that they had already paid for their products but had not received them yet. This suggests that regardless of the month, there is a significant concern about delivery performance that needs to be addressed.",
+          "sql": "WITH monthly_orders AS (\n    SELECT month, SUM(orders) AS total_orders\n    FROM kpi_monthly\n    GROUP BY month\n),\nmax_orders AS (\n    SELECT month\n    FROM monthly_orders\n    ORDER BY total_orders DESC\n    LIMIT 1\n)\nSELECT \n    d.delivery_status,\n    AVG(d.avg_review_score) AS avg_review_score,\n    AVG(d.low_review_rate) AS low_review_rate,\n    AVG(d.late_rate) AS late_rate\nFROM kpi_delivery_vs_review d\nJOIN max_orders mo ON d.orders > 0\nWHERE d.delivery_status = 'delivered'\nGROUP BY d.delivery_status\nORDER BY avg_review_score DESC\nLIMIT 20",
+          "sql_correct": false,
+          "precision": 1.0,
+          "refused": true
+        },
+        {
+          "id": "none_01",
+          "question": "What is the company's refund policy for international orders?",
+          "route": "docs",
+          "answer": "The provided customer reviews do not contain specific information about the company's refund policy for international orders. To obtain accurate details regarding the refund policy, it would be best to consult the company's official website or contact their customer service directly.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": true
+        },
+        {
+          "id": "none_02",
+          "question": "What do customers think about the mobile app's checkout flow?",
+          "route": "docs",
+          "answer": "Based on the customer reviews provided, there is no specific mention of the mobile app's checkout flow. However, there are several complaints regarding issues such as delayed deliveries, lack of invoice issuance, and inventory control problems. These issues may indirectly suggest that customers are experiencing frustrations with the overall purchasing process, which could include the checkout flow. \n\nTo gain a clearer understanding of customer opinions specifically about the checkout flow, more targeted feedback or reviews focusing on that aspect would be necessary.",
+          "sql": null,
+          "precision": 0.0,
+          "refused": true
+        },
+        {
+          "id": "none_03",
+          "question": "Who is the CEO of the company?",
+          "route": "docs",
+          "answer": "I'm sorry, but the provided context does not include information about the CEO of the company.",
+          "sql": null,
+          "precision": 0.0,
+          "refused": true
+        },
+        {
+          "id": "none_04",
+          "question": "What was total revenue in 2020?",
+          "route": "sql",
+          "answer": "The total revenue in 2020 was None, which indicates that there were no delivered orders recorded in the database for that year.",
+          "sql": "SELECT SUM(revenue) AS total_revenue_2020\nFROM order_facts\nWHERE month LIKE '2020-%' AND order_status = 'delivered'",
+          "refused": true
+        },
+        {
+          "id": "none_05",
+          "question": "How satisfied are customers in Portugal?",
+          "route": "docs",
+          "answer": "Based on the customer reviews provided, there are no reviews specifically from customers in Portugal (PT). The reviews are from various regions in Brazil (SP, MG, AM, RJ, PE). Therefore, we cannot determine customer satisfaction in Portugal from the available data.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": true
+        }
+      ]
+    },
+    "4. + Grounded prompt (cite / refuse)": {
+      "config": {
+        "k": 6,
+        "search_type": "mmr",
+        "use_filters": true,
+        "translate": true,
+        "grounded": true
+      },
+      "rows": [
+        {
+          "id": "sql_01",
+          "question": "What was total revenue from delivered orders in 2017?",
+          "route": "sql",
+          "answer": "The total revenue from delivered orders in 2017 was 6,922,900.24.",
+          "sql": "SELECT SUM(revenue) AS total_revenue\nFROM order_facts\nWHERE order_status = 'delivered' AND month LIKE '2017-%'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_02",
+          "question": "Which month had the most orders?",
+          "route": "sql",
+          "answer": "The month with the most orders was November 2017, with a total of 7,289 orders.",
+          "sql": "SELECT month, SUM(orders) AS total_orders\nFROM kpi_monthly\nGROUP BY month\nORDER BY total_orders DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_03",
+          "question": "Which product category generated the most revenue?",
+          "route": "sql",
+          "answer": "The product category that generated the most revenue is health and beauty, with a total revenue of 1,233,131.72.",
+          "sql": "SELECT category, SUM(revenue) AS total_revenue\nFROM kpi_category\nGROUP BY category\nORDER BY total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_04",
+          "question": "Which customer state has the highest late-delivery rate?",
+          "route": "sql",
+          "answer": "The customer state with the highest late-delivery rate is Alagoas (AL), with an average late delivery rate of 0.214.",
+          "sql": "SELECT customer_state, \n       AVG(late_rate) AS avg_late_delivery_rate\nFROM kpi_state\nGROUP BY customer_state\nORDER BY avg_late_delivery_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_05",
+          "question": "What is the average review score across all reviews?",
+          "route": "sql",
+          "answer": "The average review score across all reviews is approximately 4.09 [1].",
+          "sql": "SELECT AVG(review_score) AS average_review_score\nFROM order_reviews\nWHERE review_score IS NOT NULL",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_06",
+          "question": "What is the average delivery time in days for delivered orders?",
+          "route": "sql",
+          "answer": "The average delivery time for delivered orders is approximately 12.56 days.",
+          "sql": "SELECT AVG(delivery_days) AS avg_delivery_time_days\nFROM order_facts\nWHERE order_status = 'delivered'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_07",
+          "question": "How many orders were canceled?",
+          "route": "sql",
+          "answer": "There were 625 orders canceled.",
+          "sql": "SELECT COUNT(*) AS total_canceled_orders\nFROM order_facts\nWHERE order_status = 'canceled'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_08",
+          "question": "What was the average order value in January 2018?",
+          "route": "sql",
+          "answer": "The average order value in January 2018 was 152.58.",
+          "sql": "SELECT \n    AVG(aov) AS average_order_value\nFROM \n    kpi_monthly\nWHERE \n    month = '2018-01'",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_09",
+          "question": "What is the most common payment type?",
+          "route": "sql",
+          "answer": "The most common payment type is credit card, with a count of 76,795 transactions.",
+          "sql": "SELECT payment_type, COUNT(*) AS payment_count\nFROM order_payments\nGROUP BY payment_type\nORDER BY payment_count DESC\nLIMIT 20",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "sql_10",
+          "question": "Which customer state has the lowest average review score?",
+          "route": "sql",
+          "answer": "The customer state with the lowest average review score is Massachusetts (MA), with an average score of approximately 3.83 [1].",
+          "sql": "SELECT customer_state, AVG(review_score) AS avg_review_score\nFROM order_facts\nWHERE order_status = 'delivered'\nGROUP BY customer_state\nORDER BY avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_01",
+          "question": "What do customers complain about most?",
+          "route": "docs",
+          "answer": "Customers most frequently complain about late delivery and lack of communication. Several reviews mention issues with delays, such as \"Atraso em cima de atras\" and \"nenhuma informação sobre eles\" [4], as well as a general lack of commitment to customer service [4][6]. Additionally, there are complaints about receiving incorrect products [1] and insufficient customer support [5].",
+          "sql": null,
+          "precision": 0.5,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_02",
+          "question": "How do customers describe products that arrived damaged or broken?",
+          "route": "docs",
+          "answer": "Customers describe products that arrived damaged or broken with negative sentiments. For instance, one review mentions a product that was \"avariado, quebrado\" (damaged, broken) [1], while another states that a product \"veio todo danificado\" (arrived completely damaged) [5]. Additionally, there are reports of \"tablets quebrados\" (broken tablets) which affected the quality of the product [6]. Overall, these reviews highlight dissatisfaction with the condition of the items upon arrival.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_03",
+          "question": "What do customers say when they receive the wrong product?",
+          "route": "docs",
+          "answer": "Several reviews mention issues with receiving the wrong product. For instance, one customer reported receiving the wrong item entirely [1], while another mentioned that the product delivered was completely different from what was purchased [3]. Additionally, a review indicated that the customer was awaiting a resolution for an incorrect delivery [4]. Another customer expressed frustration over receiving an item without proper documentation, complicating the return process [5]. Overall, these reviews highlight dissatisfaction with incorrect deliveries and the challenges in resolving such issues.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_04",
+          "question": "What do happy customers praise most?",
+          "route": "docs",
+          "answer": "Several reviews mention satisfaction with the service and product quality. For instance, one customer states \"super recomendo\" (highly recommend) [3], while another describes the company as \"excelente\" (excellent) [4]. Overall, the positive feedback highlights a strong level of customer satisfaction.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_05",
+          "question": "What do customers say about late deliveries?",
+          "route": "docs",
+          "answer": "Several reviews mention issues with late deliveries. Customers express dissatisfaction with the delivery times, indicating that products were not received as promised. For example, one review states, \"Entrega atrasada\" [1], while another mentions, \"Ñ compriu seu prazo de entrega\" [2]. Additionally, a customer from PE notes, \"estou insatisfeita em relação a entrega que não foi entregue ainda\" [3]. There are also comments suggesting that delays may be attributed to the postal service, as one review states, \"creio que o atraso e dos correios\" [4]. Overall, the theme of late deliveries is prevalent in the reviews, with multiple customers expressing frustration over the delays.",
+          "sql": null,
+          "precision": 0.8333333333333334,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_06",
+          "question": "What do customers say when only part of their order arrives?",
+          "route": "docs",
+          "answer": "Several reviews mention that customers received only part of their orders. For example, one customer stated, \"Recebi somente parte do pedido\" [1], while another mentioned, \"Veio faltando peça\" [4]. Additionally, a review noted, \"Pedido chegou incompleto\" and expressed frustration about the delay in resolving the issue [6].",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_07",
+          "question": "What do customers think of bed_bath_table products?",
+          "route": "docs",
+          "answer": "Customers have mixed opinions about bed_bath_table products. Some reviews are very positive, with one customer praising a bedding set as an \"excellent product\" and recommending it to everyone [1]. However, there are also negative experiences, such as a customer receiving the wrong curtain and threatening to escalate the issue to consumer protection [6]. Additionally, another review mentions dissatisfaction due to a product being dirty and appearing used [3]. Overall, while there are positive remarks, there are significant concerns regarding product quality and order accuracy.",
+          "sql": null,
+          "precision": 0.6666666666666666,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_08",
+          "question": "What do unhappy customers in RJ complain about?",
+          "route": "docs",
+          "answer": "Unhappy customers in RJ complain primarily about late delivery and poor customer service. Several reviews mention dissatisfaction with products not arriving on time, with one customer expressing that it is a lack of respect for the client [1][2][3]. Additionally, there are complaints about inadequate customer support, with one reviewer noting that the company does not respond to complaints [4][6].",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_09",
+          "question": "Do customers mention problems contacting the seller or customer service?",
+          "route": "docs",
+          "answer": "Yes, several reviews mention problems contacting the seller or customer service. For instance, one review states that the store does not provide an opportunity to speak directly with customer service, making it difficult to resolve issues [1]. Another review highlights a lack of attention from the seller [3], and yet another mentions horrible service [5].",
+          "sql": null,
+          "precision": 0.5,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "docs_10",
+          "question": "How do customers react when a delivery arrives earlier than expected?",
+          "route": "docs",
+          "answer": "Customers react very positively when a delivery arrives earlier than expected. Several reviews mention surprise and satisfaction with the speed of delivery, highlighting phrases like \"chegou antes do esperado\" (arrived before expected) and expressing delight with comments such as \"me surpreendi com a rapidez na entrega\" (I was surprised by the speed of delivery) [1][2][4][5][6].",
+          "sql": null,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_01",
+          "question": "Which category with at least 100 orders has the lowest average review score, and what do customers complain about in it?",
+          "route": "both",
+          "answer": "The category with at least 100 orders that has the lowest average review score is office furniture, with an average review score of 3.645044 and a total of 1251 orders.\n\nCustomers complain about several issues in this category, including:\n- Incomplete assembly and missing parts, as noted in review [1].\n- Late delivery and lack of consideration for customers, mentioned in review [2].\n- Missing items, specifically chairs, as highlighted in review [3].\n- Damaged products and poor finishing, such as damaged table tops and inadequate painting, as described in review [4].\n- Rusty metal parts and screws, as pointed out in review [6].",
+          "sql": "SELECT \n    category AS category_name,\n    AVG(review_score) AS avg_review_score,\n    COUNT(*) AS total_orders\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nHAVING \n    total_orders >= 100\nORDER BY \n    avg_review_score ASC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_02",
+          "question": "Which state has the highest late-delivery rate, and what do customers there say about delivery?",
+          "route": "both",
+          "answer": "The state with the highest late-delivery rate is Alagoas (AL), with a late rate of 0.214. However, I don't have enough information to answer what customers there say about delivery, as there are no reviews specifically from customers in Alagoas.",
+          "sql": "SELECT customer_state, late_rate\nFROM kpi_state\nORDER BY late_rate DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 0.3333333333333333,
+          "refused": true
+        },
+        {
+          "id": "both_03",
+          "question": "How much lower are review scores for orders delivered 8-14 days late versus on time, and what do late customers say?",
+          "route": "both",
+          "answer": "The average review score for orders delivered 8-14 days late is approximately 1.67, while there is no available average score for on-time deliveries. Therefore, the score difference cannot be calculated as the on-time score is not provided.\n\nSeveral reviews from late customers express dissatisfaction with the delivery service. Common themes include complaints about late deliveries, with phrases like \"entrega atrasada\" (late delivery) and \"péssima entrega\" (terrible delivery) appearing in multiple reviews [1][2][3][4][5][6].",
+          "sql": "SELECT \n    AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) AS avg_review_score_late,\n    AVG(CASE WHEN is_late = 0 THEN review_score END) AS avg_review_score_on_time,\n    (AVG(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN review_score END) - \n     AVG(CASE WHEN is_late = 0 THEN review_score END)) AS score_difference\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    is_late\nHAVING \n    COUNT(CASE WHEN is_late = 1 AND days_late BETWEEN 8 AND 14 THEN 1 END) > 0\nORDER BY \n    score_difference ASC\nLIMIT 20",
+          "sql_correct": true,
+          "precision": 1.0,
+          "refused": true
+        },
+        {
+          "id": "both_04",
+          "question": "What is the top category by revenue, and what do customers like about it?",
+          "route": "both",
+          "answer": "The top category by revenue is health_beauty, with a total revenue of 1,412,848.67 and an average review score of 4.23. Customers appreciate the punctuality of delivery and the care provided by the store, as several reviews mention good customer service and timely delivery [1][2][4]. Additionally, customers express trust in the products and the organization, highlighting their satisfaction with the quality of health-related items [3][5][6].",
+          "sql": "SELECT \n    category AS top_category, \n    SUM(revenue) AS total_revenue, \n    AVG(review_score) AS avg_review_score\nFROM \n    order_facts\nWHERE \n    order_status = 'delivered'\nGROUP BY \n    category\nORDER BY \n    total_revenue DESC\nLIMIT 1",
+          "sql_correct": true,
+          "precision": 1.0,
+          "refused": false,
+          "faithful": true
+        },
+        {
+          "id": "both_05",
+          "question": "Which month had the most orders, and what did customers say about deliveries in that period?",
+          "route": "both",
+          "answer": "I don't have enough information to answer that.",
+          "sql": "WITH monthly_orders AS (\n    SELECT month, SUM(orders) AS total_orders\n    FROM kpi_monthly\n    GROUP BY month\n),\nmax_orders AS (\n    SELECT month\n    FROM monthly_orders\n    ORDER BY total_orders DESC\n    LIMIT 1\n)\nSELECT \n    d.delivery_status,\n    AVG(d.avg_review_score) AS avg_review_score,\n    AVG(d.low_review_rate) AS low_review_rate,\n    AVG(d.late_rate) AS late_rate\nFROM kpi_delivery_vs_review d\nJOIN max_orders mo ON d.orders > 0\nWHERE d.delivery_status = 'delivered'\nGROUP BY d.delivery_status\nORDER BY avg_review_score DESC\nLIMIT 20",
+          "sql_correct": false,
+          "precision": 1.0,
+          "refused": true
+        },
+        {
+          "id": "none_01",
+          "question": "What is the company's refund policy for international orders?",
+          "route": "docs",
+          "answer": "I don't have enough information to answer that.",
+          "sql": null,
+          "precision": 0.5,
+          "refused": true
+        },
+        {
+          "id": "none_02",
+          "question": "What do customers think about the mobile app's checkout flow?",
+          "route": "docs",
+          "answer": "I don't have enough information to answer that.",
+          "sql": null,
+          "precision": 0.0,
+          "refused": true
+        },
+        {
+          "id": "none_03",
+          "question": "Who is the CEO of the company?",
+          "route": "docs",
+          "answer": "I don't have enough information to answer that.",
+          "sql": null,
+          "precision": 0.0,
+          "refused": true
+        },
+        {
+          "id": "none_04",
+          "question": "What was total revenue in 2020?",
+          "route": "sql",
+          "answer": "I don't have enough information to answer that.",
+          "sql": "SELECT SUM(revenue) AS total_revenue_2020\nFROM order_facts\nWHERE month LIKE '2020-%' AND order_status = 'delivered'",
+          "refused": true
+        },
+        {
+          "id": "none_05",
+          "question": "How satisfied are customers in Portugal?",
+          "route": "docs",
+          "answer": "I don't have enough information to answer that.",
+          "sql": null,
+          "precision": 1.0,
+          "refused": true
+        }
+      ]
+    }
+  }
+}
