@@ -25,9 +25,17 @@ TABLES = [
 
 NOTES = """Notes:
 - Prefer the kpi_* views, then order_facts, then raw tables.
+- kpi_* views are ALREADY aggregated (one row per month / category / state /
+  delivery bucket / seller). Select and filter their columns directly, e.g.
+  SELECT category, avg_review_score FROM kpi_category WHERE orders >= 100
+  ORDER BY avg_review_score LIMIT 1. Don't GROUP BY or COUNT() them again.
 - order_facts has one row per order: revenue (total paid), month ('YYYY-MM'),
   category (English, from the most expensive item), customer_state,
   delivery_days, days_late (negative = early), is_late (1/0), review_score.
+- Two different 'days' columns: delivery_days = days from purchase to
+  delivery (speed); days_late = days after the ESTIMATED date (lateness,
+  <= 0 means on time). For lateness use days_late or is_late. Review score by
+  how late the delivery was is precomputed in kpi_delivery_vs_review.
 - Revenue/KPIs should only count order_status = 'delivered' unless asked otherwise.
 - Timestamps (e.g. purchased_at, order_purchase_timestamp) are TEXT
   'YYYY-MM-DD HH:MM:SS'; use strftime()/date()/julianday() on them.
@@ -83,7 +91,8 @@ _schema_cache: str | None = None
 
 
 def schema() -> str:
-    """Compact schema: one line per table, 'name(col type, ...)'."""
+    """Compact schema: one line per table, 'name(col type, ...)', plus two
+    sample rows for each kpi_* view so the model sees what they contain."""
     global _schema_cache
     if _schema_cache is None:
         con = connect()
@@ -91,6 +100,9 @@ def schema() -> str:
         for t in TABLES:
             cols = con.execute(f"SELECT name, type FROM pragma_table_info('{t}')").fetchall()
             lines.append(f"{t}(" + ", ".join(f"{c} {ty or ''}".strip() for c, ty in cols) + ")")
+            if t.startswith("kpi_"):
+                for row in con.execute(f"SELECT * FROM {t} LIMIT 2"):
+                    lines.append("  e.g. " + ", ".join(f"{c[0]}={v}" for c, v in zip(cols, row)))
         con.close()
         _schema_cache = "\n".join(lines)
     return _schema_cache

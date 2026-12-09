@@ -1,0 +1,12 @@
+# Only the database and index from data/ and index/ go into the image
+.venv/
+.git/
+.env
+**/__pycache__/
+**/.DS_Store
+data/raw/
+data/tableau/
+frontend/node_modules/
+frontend/dist/
+eval/results_detail.json
+tests/
